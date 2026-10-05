@@ -33,9 +33,14 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.getModule = getModule;
+exports.inject = inject;
+exports.getLocalModule = getLocalModule;
+exports.processImport = processImport;
 const main_beta_js_1 = require("../main-beta.js");
 const io = __importStar(require("../../io.js"));
 const defs_js_1 = require("../defs.js");
+const gs = __importStar(require("../module_dev.js"));
 const execAsync = defs_js_1.util.promisify(defs_js_1.cp.exec);
 var dev = null;
 const root = "https://raw.githubusercontent.com/BeanTheAlien/BeanTheAlien.github.io/ghost";
@@ -89,6 +94,9 @@ class FetchHandler {
     module(url) {
         return this.fmt(`modules/${url}`);
     }
+    hasLib(libName) {
+        return io.exists(`lib/${libName}`);
+    }
     async hasRemote(url) {
         return (await this.req(url)).ok;
     }
@@ -100,13 +108,25 @@ class FetchHandler {
     }
 }
 async function fetchModuleDev() {
-    dev = await ft.raw("dev/module_dev.js");
+    const module = { exports: {} };
+    const devStr = await ft.raw("dev/module_dev.js");
+    const fn = new Function("module", "exports", "require", devStr);
+    fn();
+    dev = module.exports;
 }
 const ft = new FetchHandler();
 async function getModule(...parts) {
     if (!dev)
         await fetchModuleDev();
     const url = parts.join("/");
+    // check if its in lib
+    if (ft.hasLib(url)) {
+        // then import through lib
+        const imp = await import(`lib/${url}`);
+        inject(imp);
+        await resolveDeps(imp.meta);
+        return 0;
+    }
     // check if the URL has a index.json file
     if (await ft.hasJSON(url)) {
         // recurse through all the files
@@ -115,7 +135,7 @@ async function getModule(...parts) {
             // retrieve the file (removes '.js' ending)
             const file = (await getModule(url, f.slice(0, -3)));
             inject(file);
-            await resolveDeps(file);
+            await resolveDeps(file.meta);
         }
         return 0;
     }
@@ -127,8 +147,7 @@ async function getModule(...parts) {
     }
     // check for a local file
     if (io.exists(url)) {
-        const js = io.readUTF(url);
-        return await processImport(js, parts);
+        return await getLocalModule(url, parts);
     }
     // run a system search to locate the file
     const { stdout, stderr } = await execAsync(`where /R C:\\ ${url}`);
@@ -144,7 +163,7 @@ function inject(m) {
     // always keep module object available
     main_beta_js_1.runtime.modules[m.meta.name] = m;
     // if reqroot is false, inject exported names into runtime.scope
-    if (m.meta && m.meta.reqroot == false) {
+    if (m.meta && !m.meta.reqroot) {
         for (const [k, v] of Object.entries(m.exports)) {
             // avoid clobbering existing names unless you want to
             if (main_beta_js_1.runtime.has(k)) {
@@ -160,13 +179,17 @@ function inject(m) {
         main_beta_js_1.runtime.scope[rootName] = m.exports;
     }
 }
-async function resolveDeps(file) {
-    if (file.meta && file.meta.deps) {
-        if (Array.isArray(file.meta.deps)) {
-            for (const d of file.meta.deps) {
+async function resolveDeps(meta) {
+    if (meta.deps) {
+        if (Array.isArray(meta.deps)) {
+            for (const d of meta.deps) {
                 const dep = (await getModule(root, d.endsWith(".js") ? d.slice(0, -3) : d));
                 inject(dep);
             }
+        }
+        else {
+            const d = meta.deps;
+            inject((await getModule(root, d.endsWith(".js") ? d.slice(0, -3) : d)));
         }
     }
 }
@@ -182,17 +205,16 @@ async function processImport(js, parts) {
     const flat = {};
     // Helper to get the real name
     function getRealName(item) {
-        return item?.gsVarName ||
-            item?.gsFuncName ||
-            item?.gsMethodName ||
-            item?.gsClassName ||
-            item?.gsTypeName ||
-            item?.gsPropName ||
-            item?.gsModifierName ||
-            item?.gsOperatorName ||
-            item?.gsErrorName ||
-            item?.gsEventName ||
-            item?.gsDirectiveName;
+        return item instanceof gs.GSVar ? item.gsVarName :
+            item instanceof gs.GSFunc ? item.gsFuncName :
+                item instanceof gs.GSMethod ? item.gsMethodName :
+                    item instanceof gs.GSClass ? item.gsClassName :
+                        item instanceof gs.GSType ? item.gsTypeName :
+                            item instanceof gs.GSProp ? item.gsPropName :
+                                item instanceof gs.GSMod ? item.gsModName :
+                                    item instanceof gs.GSOpr ? item.gsOprName :
+                                        item instanceof gs.GSDirective ? item.gsDirectiveName :
+                                            undefined;
     }
     // Helper to flatten arrays of GS* objects into flat[name] = object
     function flattenArr(arr) {
@@ -221,17 +243,22 @@ async function processImport(js, parts) {
         if (k == "ghostmodule")
             continue;
         // avoid overwriting array-derived entries, keep whichever exists
-        if (!(k in flat))
-            flat[getRealName(v)] = v;
+        const nk = getRealName(v);
+        if (!(k in flat) && nk)
+            flat[nk] = v;
     }
     const meta = m.ghostmodule || {
         name: parts.join("."),
         defroot: parts.join("."),
         reqroot: true
     };
-    await resolveDeps({ meta });
+    await resolveDeps(meta);
     return {
         meta,
         exports: flat
     };
+}
+async function getLocalModule(path, parts) {
+    const js = io.readUTF(path);
+    return await processImport(js, parts);
 }

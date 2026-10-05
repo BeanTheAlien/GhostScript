@@ -61,6 +61,7 @@ async function main() {
         }
     }
     const tokens = await api_bundle_js_1.Tokenizer.tokenize(script);
+    await api_bundle_js_1.Parser.preprocess(tokens);
     await api_bundle_js_1.Parser.parser(tokens);
 }
 main();
