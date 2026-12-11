@@ -1,10 +1,15 @@
+import { GDocDocType, GDocKey, GDocKeyID } from "../api/gdoc";
+
 export interface GSObjDef {
     name: string;
+    doc?: GDocDocType;
 }
 export class GSObj implements GSObjDef {
     name: string;
+    doc: GDocDocType;
     constructor(src: GSObjDef) {
         this.name = src.name;
+        this.doc = src.doc || "<GDoc::NoDoc>";
     }
 }
 
@@ -16,10 +21,19 @@ interface __IntrinsicVal {
     val: any;
 }
 interface __IntrinsicType {
-    type: GSType;
+    type: GSType[];
 }
 interface __IntrinsicAttach {
     attach: GSType[];
+}
+interface __IntrinsicMods {
+    mod: GSMod[];
+}
+interface __IntrinsicSuper<T> {
+    super: T[];
+}
+interface __IntrinsicProp {
+    prop: Record<string, any>;
 }
 // === end intrinsic properties ===
 
@@ -32,6 +46,9 @@ export class GSType extends GSObj implements GSTypeDef {
         super(src);
         this.test = src.test;
     }
+    static is(v: unknown) {
+        return v instanceof GSType;
+    }
 }
 export interface GSModDef extends GSObjDef, __IntrinsicAttach {}
 export class GSMod extends GSObj implements GSModDef {
@@ -40,17 +57,25 @@ export class GSMod extends GSObj implements GSModDef {
         super(src);
         this.attach = src.attach;
     }
+    static is(v: unknown) {
+        return v instanceof GSMod;
+    }
 }
-export interface GSVarDef extends GSObjDef, __IntrinsicDesire, __IntrinsicType, __IntrinsicVal {}
+export interface GSVarDef extends GSObjDef, __IntrinsicDesire, __IntrinsicType, __IntrinsicVal, __IntrinsicMods {}
 export class GSVar extends GSObj implements GSVarDef {
     desire: boolean;
-    type: GSType;
+    type: GSType[];
     val: any;
+    mod: GSMod[];
     constructor(src: GSVarDef) {
         super(src);
         this.desire = src.desire;
         this.type = src.type;
         this.val = src.val;
+        this.mod = src.mod;
+    }
+    static is(v: unknown) {
+        return v instanceof GSVar;
     }
 }
 export interface GSArgDef extends GSVarDef {}
@@ -63,7 +88,7 @@ export class GSFunc extends GSObj implements GSFuncDef {
     args: GSArg[];
     body: (...args: this["args"]) => any;
     desire: boolean;
-    type: GSType;
+    type: GSType[];
     val: any;
     constructor(src: GSFuncDef) {
         super(src);
@@ -73,6 +98,9 @@ export class GSFunc extends GSObj implements GSFuncDef {
         this.type = src.type;
         this.val = src.val;
     }
+    static is(v: unknown) {
+        return v instanceof GSFunc;
+    }
 }
 export interface GSMethodDef extends GSFuncDef, __IntrinsicAttach {}
 export class GSMethod extends GSFunc implements GSMethodDef {
@@ -81,13 +109,24 @@ export class GSMethod extends GSFunc implements GSMethodDef {
         super(src);
         this.attach = src.attach;
     }
+    static is(v: unknown) {
+        return v instanceof GSMethod;
+    }
 }
-export interface GSClassDef extends GSObjDef {
+export interface GSIfcDef extends GSObjDef, __IntrinsicSuper<GSIfc>, __IntrinsicProp {}
+export class GSIfc extends GSObj implements GSIfcDef {
+    prop: Record<string, any>;
+    super: GSIfc[];
+    constructor(src: GSIfcDef) {
+        super(src);
+        this.prop = src.prop;
+        this.super = src.super;
+    }
+}
+export interface GSClassDef extends GSObjDef, __IntrinsicSuper<GSClass>, __IntrinsicProp {
     builder(...args: any[]): any;
     debuilder(): void;
     fnbuilder(...args: any[]): any;
-    prop: Record<string, any>;
-    super: GSClass[];
 }
 export class GSClass extends GSObj implements GSClassDef {
     prop: Record<string, any>;
@@ -103,6 +142,9 @@ export class GSClass extends GSObj implements GSClassDef {
         this.debuilder = src.debuilder;
         this.fnbuilder = src.fnbuilder;
     }
+    static is(v: unknown) {
+        return v instanceof GSClass;
+    }
 }
 export interface GSPropDef extends GSObjDef, __IntrinsicAttach, __IntrinsicDesire, __IntrinsicType {
     get(): any;
@@ -113,7 +155,7 @@ export class GSProp extends GSObj implements GSPropDef {
     set: (v: any) => any;
     attach: GSType[];
     desire: boolean;
-    type: GSType;
+    type: GSType[];
     constructor(src: GSPropDef) {
         super(src);
         this.get = src.get;
@@ -121,6 +163,9 @@ export class GSProp extends GSObj implements GSPropDef {
         this.attach = src.attach;
         this.desire = src.desire;
         this.type = src.type;
+    }
+    static is(v: unknown) {
+        return v instanceof GSProp;
     }
 }
 export interface GSDirDef extends GSObjDef {
