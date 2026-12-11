@@ -81,8 +81,16 @@ export class GSVar extends GSObj implements GSVarDef {
         return v instanceof GSVar;
     }
 }
-export interface GSArgDef extends GSVarDef {}
-export class GSArg extends GSVar implements GSArgDef {}
+export interface GSArgDef extends GSVarDef {
+    spread: boolean;
+}
+export class GSArg extends GSVar implements GSArgDef {
+    spread: boolean;
+    constructor(src: GSArgDef) {
+        super(src);
+        this.spread = src.spread;
+    }
+}
 export interface GSFuncDef extends GSObjDef, __IntrinsicDesire, __IntrinsicTypeOnce {
     args: GSArg[];
     body(...args: this["args"]): any;

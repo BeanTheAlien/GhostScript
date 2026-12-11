@@ -5,12 +5,13 @@ export const print = new GSFunc({
     name: "print",
     desire: false,
     type: [GSNullType],
-    body: (...arg) => console.log(...arg),
+    body: (...arg) => process.stdout.write(arg.join(",")),
     args: [new GSArg({
         name: "arg",
         desire: false,
         type: [GSAnyType],
         val: null,
-        mod: []
+        mod: [],
+        spread: true
     })]
-});
+})
