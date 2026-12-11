@@ -1,0 +1,5 @@
+{
+    "module": "ghost",
+    "ds": "Bundles all GhostScript Team-developed modules.",
+    "bundle": "*"
+}

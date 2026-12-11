@@ -11,10 +11,13 @@ Otherwise, include a **files** property. This specifies the files included as pa
 
 To export *all* files, use the ALL operator (`*`).
 
+To include a description on the module, specify the **ds** property. When hovering over the module (if ds is specified), there will be a tooltip with the description.
+
 The manifest should follow the GhostScript Module Manifest Schema:
 ```json
 {
     "module": "<string>",
+    "ds": "<string>?",
     "bundle": "<\"*\" | string[]>?",
     "files": "<\"*\" | string[]>?"
 }
