@@ -23,6 +23,9 @@ interface __IntrinsicVal {
 interface __IntrinsicType {
     type: GSType[];
 }
+interface __IntrinsicTypeOnce {
+    type: GSType[];
+}
 interface __IntrinsicAttach {
     attach: GSType[];
 }
@@ -80,7 +83,7 @@ export class GSVar extends GSObj implements GSVarDef {
 }
 export interface GSArgDef extends GSVarDef {}
 export class GSArg extends GSVar implements GSArgDef {}
-export interface GSFuncDef extends GSObjDef, __IntrinsicDesire, __IntrinsicType, __IntrinsicVal {
+export interface GSFuncDef extends GSObjDef, __IntrinsicDesire, __IntrinsicTypeOnce {
     args: GSArg[];
     body(...args: this["args"]): any;
 }
@@ -89,14 +92,12 @@ export class GSFunc extends GSObj implements GSFuncDef {
     body: (...args: this["args"]) => any;
     desire: boolean;
     type: GSType[];
-    val: any;
     constructor(src: GSFuncDef) {
         super(src);
         this.args = src.args;
         this.body = src.body;
         this.desire = src.desire;
         this.type = src.type;
-        this.val = src.val;
     }
     static is(v: unknown) {
         return v instanceof GSFunc;

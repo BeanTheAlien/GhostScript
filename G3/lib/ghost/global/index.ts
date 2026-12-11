@@ -3,69 +3,69 @@ import { GSType, GSVar, GSMod, GSFunc, GSMethod } from "../../dev";
 // intrinsic, hidden
 // auto-attaches to attach
 // (in this case, vars)
-const GSVarType = new GSType({
+export const GSVarType = new GSType({
     name: "__gsvar",
     test: GSVar.is
 });
-const GSFuncType = new GSType({
+export const GSFuncType = new GSType({
     name: "__gsfunc",
     test: GSFunc.is
 });
-const GSMethodType = new GSType({
+export const GSMethodType = new GSType({
     name: "__gsmethod",
     test: GSMethod.is
 });
 
-const GSAnyType = new GSType({
+export const GSAnyType = new GSType({
     name: "any",
     test: () => true,
     doc: ``
 });
-const GSNumType = new GSType({
+export const GSNumType = new GSType({
     name: "num",
     test: (v) => typeof v == "number"
 });
-const GSIntType = new GSType({
+export const GSIntType = new GSType({
     name: "int",
     test: (v) => GSNumType.test(v) && Number.isInteger(v)
 });
-const GSFloatType = new GSType({
+export const GSFloatType = new GSType({
     name: "float",
     test: (v) => GSNumType.test(v) && !Number.isInteger(v)
 });
-const GSNullType = new GSType({
+export const GSNullType = new GSType({
     name: "NullType",
     test: (v) => v === null || v === undefined
 });
-const GSBoolType = new GSType({
+export const GSBoolType = new GSType({
     name: "bool",
     test: (v) => v === true || v === false
 });
-const GSStringType = new GSType({
+export const GSStringType = new GSType({
     name: "string",
     test: (v) => typeof v == "string"
 });
 
-const GSConstMod = new GSMod({
+export const GSConstMod = new GSMod({
     name: "const",
     attach: [GSVarType]
 });
 
-const GSNull = new GSVar({
+export const GSNull = new GSVar({
     name: "null",
     type: [GSNullType],
     val: null,
     mod: [GSConstMod],
     desire: false
 });
-const GSTrue = new GSVar({
+export const GSTrue = new GSVar({
     name: "true",
     type: [GSBoolType],
     val: true,
     mod: [GSConstMod],
     desire: false
 });
-const GSFalse = new GSVar({
+export const GSFalse = new GSVar({
     name: "false",
     type: [GSBoolType],
     val: false,
