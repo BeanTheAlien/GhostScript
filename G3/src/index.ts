@@ -16,7 +16,7 @@ const ManageFlags = {
         return ok || (shortHand ? this.get(shortHand) : undefined);
     }
 } as const;
-const Flags = {
+export const Flags = {
     file: ManageFlags.get("--file", "-f"),
     safe: ManageFlags.has("--safe", "-S"),
     debug: ManageFlags.has("--debug", "-d"),
@@ -25,7 +25,7 @@ const Flags = {
     visgen: ManageFlags.get("--visgen", "-vsg"),
     clean: ManageFlags.has("--clean", "-C"),
     dirty: ManageFlags.has("--dirty", "-D")
-};
+} as const;
 
 // for the sake of readability
 function main() {
