@@ -1,7 +1,15 @@
 import { GDocDocType, GDocKey, GDocKeyID } from "../api/gdoc";
 
 export interface GSObjDef {
+    /**
+     * The internal name of the object.
+     */
     name: string;
+    /**
+     * Documentation to include on this object.
+     * 
+     * Refer to the GSDoc API for details.
+     */
     doc?: GDocDocType;
 }
 export class GSObj implements GSObjDef {
@@ -15,32 +23,87 @@ export class GSObj implements GSObjDef {
 
 // === intrinsic properties (avoid rewriting the same props) ===
 interface __IntrinsicDesire {
+    /**
+     * Whether the value should be desired (softly type-enforced).
+     */
     desire: boolean;
 }
 interface __IntrinsicVal {
+    /**
+     * The value of this object.
+     */
     val: any;
 }
 interface __IntrinsicType {
+    /**
+     * The types of the value of this object.
+     */
     type: GSType[];
 }
 interface __IntrinsicTypeOnce {
+    /**
+     * The type of the value of this object.
+     */
     type: GSType[];
 }
 interface __IntrinsicAttach {
+    /**
+     * What types this object should attach to (exposed sources).
+     */
     attach: GSType[];
 }
 interface __IntrinsicMods {
+    /**
+     * Modifiers to be applied to this object.
+     */
     mod: GSMod[];
 }
 interface __IntrinsicSuper<T> {
+    /**
+     * The super types of this object.
+     */
     super: T[];
 }
 interface __IntrinsicProp {
-    prop: Record<string, any>;
+    // all properties should map
+    // to a GhostScript Object
+    /**
+     * The properties apart of this object.
+     * 
+     * Every property should map to a GhostScript object.
+     * 
+     * When properties are retrieved, they are automatically deconstructed.
+     * Properties set are automatically reconstructed.
+     */
+    prop: Record<string, GSObj>;
 }
 // === end intrinsic properties ===
 
 export interface GSTypeDef extends GSObjDef {
+    /**
+     * Tests whether a value is an instance of this type.
+     * @param value The value received.
+     * @example Example type check.
+     * ```
+     * // --- index.ts ---
+     * // in local module 'foo'
+     * // (assume module is properly defined)
+     * import { GSType } from "@beanthealien/ghostscript";
+     * export const foo = new GSType({
+     *     name: "FooType",
+     *     test: (v) => typeof v == "string" && v == "foo"
+     * });
+     * console.log(foo.test("foo")); // true
+     * console.log(foo.test("hello")); // false
+     * 
+     * // --- Foo.gst ---
+     * import "foo"; // import local foo module
+     * println("foo" is FooType); // true
+     * println("hello" is FooType); // false
+     * println("foo".is(FooType)); // true
+     * println("hello".is(FooType)); // false
+     * ```
+     */
     test(value: unknown): boolean;
 }
 export class GSType extends GSObj implements GSTypeDef {
@@ -52,6 +115,13 @@ export class GSType extends GSObj implements GSTypeDef {
     static is(v: unknown) {
         return v instanceof GSType;
     }
+    static of(src: { name: string } & Partial<GSTypeDef>) {
+        return new GSType({
+            name: src.name,
+            doc: src.doc,
+            test: src.test || (() => false)
+        });
+    }
 }
 export interface GSModDef extends GSObjDef, __IntrinsicAttach {}
 export class GSMod extends GSObj implements GSModDef {
@@ -62,6 +132,13 @@ export class GSMod extends GSObj implements GSModDef {
     }
     static is(v: unknown) {
         return v instanceof GSMod;
+    }
+    static of(src: { name: string } & Partial<GSModDef>) {
+        return new GSMod({
+            name: src.name,
+            doc: src.doc,
+            attach: src.attach || []
+        });
     }
 }
 export interface GSVarDef extends GSObjDef, __IntrinsicDesire, __IntrinsicType, __IntrinsicVal, __IntrinsicMods {}
@@ -80,6 +157,16 @@ export class GSVar extends GSObj implements GSVarDef {
     static is(v: unknown) {
         return v instanceof GSVar;
     }
+    static of(src: { name: string, type: GSType[] } & Partial<GSVarDef>) {
+        return new GSVar({
+            name: src.name,
+            doc: src.doc,
+            type: src.type,
+            desire: src.desire || false,
+            val: src.val || null,
+            mod: src.mod || []
+        });
+    }
 }
 export interface GSArgDef extends GSVarDef {
     spread: boolean;
@@ -89,6 +176,17 @@ export class GSArg extends GSVar implements GSArgDef {
     constructor(src: GSArgDef) {
         super(src);
         this.spread = src.spread;
+    }
+    static of(src: { name: string, type: GSType[] } & Partial<GSArgDef>) {
+        return new GSArg({
+            name: src.name,
+            doc: src.doc,
+            type: src.type,
+            desire: src.desire || false,
+            val: src.val || null,
+            mod: src.mod || [],
+            spread: src.spread || false
+        });
     }
 }
 export interface GSFuncDef extends GSObjDef, __IntrinsicDesire, __IntrinsicTypeOnce {
@@ -110,6 +208,16 @@ export class GSFunc extends GSObj implements GSFuncDef {
     static is(v: unknown) {
         return v instanceof GSFunc;
     }
+    static of(src: { name: string } & Partial<GSFuncDef>) {
+        return new GSFunc({
+            name: src.name,
+            doc: src.doc,
+            type: src.type || [],
+            desire: src.desire || false,
+            args: src.args || [],
+            body: src.body || (() => null)
+        });
+    }
 }
 export interface GSMethodDef extends GSFuncDef, __IntrinsicAttach {}
 export class GSMethod extends GSFunc implements GSMethodDef {
@@ -120,6 +228,17 @@ export class GSMethod extends GSFunc implements GSMethodDef {
     }
     static is(v: unknown) {
         return v instanceof GSMethod;
+    }
+    static of(src: { name: string } & Partial<GSMethodDef>) {
+        return new GSMethod({
+            name: src.name,
+            doc: src.doc,
+            type: src.type || [],
+            desire: src.desire || false,
+            args: src.args || [],
+            body: src.body || (() => null),
+            attach: src.attach || []
+        });
     }
 }
 export interface GSIfcDef extends GSObjDef, __IntrinsicSuper<GSIfc>, __IntrinsicProp {}
@@ -225,5 +344,13 @@ export class GSTDir extends GSDir implements GSTDirDef {
     constructor(src: GSTDirDef) {
         super(src);
         this.then = src.then;
+    }
+}
+export interface GSLiteralDef extends GSObjDef, __IntrinsicVal {}
+export class GSLiteral extends GSObj implements GSLiteralDef {
+    val: any;
+    constructor(src: GSLiteralDef) {
+        super(src);
+        this.val = src.val;
     }
 }

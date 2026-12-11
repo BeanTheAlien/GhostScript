@@ -1,4 +1,4 @@
-import { GSType, GSVar, GSMod, GSFunc, GSMethod } from "../../dev";
+import { GSType, GSVar, GSMod, GSFunc, GSMethod, GSClass } from "../../dev";
 
 // intrinsic, hidden
 // auto-attaches to attach
@@ -18,8 +18,11 @@ export const GSMethodType = new GSType({
 
 export const GSAnyType = new GSType({
     name: "any",
-    test: () => true,
-    doc: ``
+    test: () => true
+});
+export const GSEntityType = new GSType({
+    name: "entity",
+    test: (v) => !GSNullType.test(v)
 });
 export const GSNumType = new GSType({
     name: "num",
@@ -44,6 +47,14 @@ export const GSBoolType = new GSType({
 export const GSStringType = new GSType({
     name: "string",
     test: (v) => typeof v == "string"
+});
+export const GSArrayType = new GSType({
+    name: "array",
+    test: Array.isArray
+});
+export const GSObjectType = new GSType({
+    name: "object",
+    test: (v) => typeof v == "object"
 });
 
 export const GSConstMod = new GSMod({
@@ -71,4 +82,73 @@ export const GSFalse = new GSVar({
     val: false,
     mod: [GSConstMod],
     desire: false
+});
+
+// num, int, float
+// string, bool
+// array, object
+export const GSEntityClass: GSClass = new GSClass({
+    name: "Entity",
+    // TODO: wrong type => throw
+    builder: (...arg) => arg[0],
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSEntityClass.builder(...arg),
+    super: [],
+    prop: {}
+});
+export const GSNumClass: GSClass = new GSClass({
+    name: "Num",
+    builder: (...arg) => Number(arg[0]),
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSNumClass.builder(...arg),
+    super: [],
+    prop: {}
+});
+export const GSIntClass: GSClass = new GSClass({
+    name: "Int",
+    builder: (...arg) => Math.floor(Number(arg[0])),
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSIntClass.builder(...arg),
+    super: [],
+    prop: {}
+});
+export const GSFloatClass: GSClass = new GSClass({
+    name: "Float",
+    builder: GSNumClass.builder,
+    debuilder: () => {},
+    fnbuilder: GSNumClass.fnbuilder,
+    super: [],
+    prop: {}
+});
+export const GSStringClass: GSClass = new GSClass({
+    name: "String",
+    builder: (...arg) => JSON.stringify(arg[0]),
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSStringClass.builder(...arg),
+    super: [],
+    prop: {}
+});
+export const GSBoolClass: GSClass = new GSClass({
+    name: "Bool",
+    builder: (...arg) => !!(arg[0]),
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSBoolClass.builder(...arg),
+    super: [],
+    prop: {}
+});
+export const GSArrayClass: GSClass = new GSClass({
+    name: "Array",
+    builder: (...arg) => [...arg],
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSArrayClass.builder(...arg),
+    super: [],
+    prop: {}
+});
+export const GSObjectClass: GSClass = new GSClass({
+    name: "Object",
+    builder: (...arg) => ({ ...arg }),
+    debuilder: () => {},
+    fnbuilder: (...arg) => GSObjectClass.builder(...arg),
+    super: [],
+    prop: {}
 });

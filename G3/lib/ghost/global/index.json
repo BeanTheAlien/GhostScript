@@ -1,5 +1,5 @@
 {
     "module": "ghost.global",
-    "ds": "Defines globally available content for GhostScript.",
+    "ds": "Defines globally available variables and types for GhostScript.",
     "files": "index.js"
 }
