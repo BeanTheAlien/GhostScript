@@ -1,0 +1,67 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["module"],
+    "oneOf": [
+        {
+            "required": ["bundle"],
+            "not": {
+                "required": ["files"]
+            }
+        },
+        {
+            "required": ["files"],
+            "not": {
+                "required": ["bundle"]
+            }
+        }
+    ],
+    "properties": {
+        "module": {
+            "type": "string",
+            "description": "The name of the GhostScript module."
+        },
+        "ver": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+            "description": "The version of the GhostScript module. Optional (default 1.0.0).",
+            "default": "1.0.0"
+        },
+        "ds": {
+            "type": "string",
+            "description": "The extended description of the GhostScript module. Optional (default empty).",
+            "default": ""
+        },
+        "bundle": {
+            "oneOf": [
+                {
+                "const": "*"
+                },
+                {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "uniqueItems": true
+                }
+            ],
+            "description": "Modules to bundle with this module. Use '*' for all sub-modules or specify an array of module names equal to <module>.<bundled>."
+        },
+        "files": {
+            "oneOf": [
+                {
+                    "const": "*"
+                },
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "uniqueItems": true
+                }
+            ],
+            "description": "Files to export with this module. Use '*' for all files or specify an array of file names equal to <module>.<file>."
+        }
+    },
+    "additionalProperties": false
+}

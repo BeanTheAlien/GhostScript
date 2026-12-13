@@ -152,3 +152,13 @@ export const GSObjectClass: GSClass = new GSClass({
     super: [],
     prop: {}
 });
+
+const KillFunc = (name: string, code: number) => new GSFunc({
+    name,
+    args: [],
+    body: () => process.exit(code),
+    desire: false,
+    type: [GSNullType]
+});
+export const GSKillFunc = KillFunc("kill", 0);
+export const GSEKillFunc = KillFunc("errkill", 1);

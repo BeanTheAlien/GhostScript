@@ -1,4 +1,5 @@
 {
+    "$schema": "../manifest.schema.json",
     "module": "ghost",
     "ds": "Bundles all GhostScript Team-developed modules.",
     "bundle": "*"

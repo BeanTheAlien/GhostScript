@@ -97,7 +97,9 @@ export interface GSTypeDef extends GSObjDef {
      * console.log(foo.test("hello")); // false
      * 
      * // --- Foo.gst ---
-     * import "foo"; // import local foo module
+     * import "local:foo"; // import local foo module
+     * // (use 'local:' to specify to only check locally)
+     * // (see Import Directive > Pathing)
      * println("foo" is FooType); // true
      * println("hello" is FooType); // false
      * println("foo".is(FooType)); // true
