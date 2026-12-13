@@ -1,0 +1,48 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [],
+    "properties": {
+        "smartcat": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether GhostScript Smart Concatenation (Smartcat) is enabled. Optional (default false)."
+        },
+        "enf": {
+            "enum": ["typeless", "dynamic", "strict", "strictest"],
+            "default": "dynamic",
+            "description": "The level of type enforcement by GhostScript. Optional (default dynamic)."
+        },
+        "junkdir": {
+            "type": "string",
+            "default": "junk/",
+            "description": "The directory to write GhostScript Junk Files to. Optional (default <cwd>/junk/)."
+        },
+        "visdir": {
+            "type": "string",
+            "default": "vis/",
+            "description": "The directory to write GhostScript Visualizer Files to. Optional (default <cwd>/vis/)."
+        },
+        "junkwrite": {
+            "enum": ["write", "append"],
+            "default": "append",
+            "description": "How to write to GhostScript Junk Files. Optional (default append)."
+        },
+        "sigblob": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether GhostScript Signature Blobbing (SigBlob) is enabled. Optional (default false)."
+        },
+        "lowerdeg": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether GhostScript Lower-class Degredation is enabled. Optional (default true)."
+        },
+        "sysexpo": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the System constant is exposed or not. Optional (default false)."
+        }
+    },
+    "additionalProperties": false
+}

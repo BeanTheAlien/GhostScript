@@ -1,3 +1,4 @@
+import { GSTypMisErr } from "../../../api/error";
 import { GSType, GSVar, GSMod, GSFunc, GSMethod, GSClass } from "../../dev";
 
 // intrinsic, hidden
@@ -84,13 +85,12 @@ export const GSFalse = new GSVar({
     desire: false
 });
 
-// num, int, float
-// string, bool
-// array, object
 export const GSEntityClass: GSClass = new GSClass({
     name: "Entity",
-    // TODO: wrong type => throw
-    builder: (...arg) => arg[0],
+    builder: (...arg) => {
+        if(GSNullType.test(arg[0])) throw new GSTypMisErr("!NullType", "NullType");
+        return arg[0];
+    },
     debuilder: () => {},
     fnbuilder: (...arg) => GSEntityClass.builder(...arg),
     super: [],
