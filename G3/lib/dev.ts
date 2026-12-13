@@ -19,6 +19,20 @@ export class GSObj implements GSObjDef {
         this.name = src.name;
         this.doc = src.doc || "<GDoc::NoDoc>";
     }
+    static is(v: unknown): v is GSObj {
+        return v instanceof GSObj;
+    }
+    /**
+     * Returns whether this object and another
+     * object are equal, either in the form of
+     * being the exact same object, or containing
+     * the same declared name.
+     * @param other Another GSObj.
+     * @returns Whether they are equal.
+     */
+    eqls(other: GSObj) {
+        return this === other || this.name == other.name;
+    }
 }
 
 // === intrinsic properties (avoid rewriting the same props) ===
@@ -30,9 +44,9 @@ interface __IntrinsicDesire {
 }
 interface __IntrinsicVal {
     /**
-     * The value of this object.
+     * The value of this object. It is unknown until narrowed by a GSType test.
      */
-    val: any;
+    val: unknown;
 }
 interface __IntrinsicType {
     /**
@@ -79,9 +93,11 @@ interface __IntrinsicProp {
 }
 // === end intrinsic properties ===
 
-export interface GSTypeDef extends GSObjDef {
+export interface GSTypeDef<T = unknown> extends GSObjDef {
     /**
      * Tests whether a value is an instance of this type.
+     * 
+     * A successful test narrows the value to the type parameter `T`.
      * @param value The value received.
      * @example Example type check.
      * ```
@@ -106,22 +122,22 @@ export interface GSTypeDef extends GSObjDef {
      * println("hello".is(FooType)); // false
      * ```
      */
-    test(value: unknown): boolean;
+    test(value: unknown): value is T;
 }
-export class GSType extends GSObj implements GSTypeDef {
-    test: GSTypeDef["test"];
-    constructor(src: GSTypeDef) {
+export class GSType<T = unknown> extends GSObj implements GSTypeDef<T> {
+    test: GSTypeDef<T>["test"];
+    constructor(src: GSTypeDef<T>) {
         super(src);
         this.test = src.test;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSType<unknown> {
         return v instanceof GSType;
     }
-    static of(src: { name: string } & Partial<GSTypeDef>) {
-        return new GSType({
+    static of<T = unknown>(src: { name: string } & Partial<GSTypeDef<T>>): GSType<T> {
+        return new GSType<T>({
             name: src.name,
             doc: src.doc,
-            test: src.test || (() => false)
+            test: src.test || ((_value): _value is T => false)
         });
     }
 }
@@ -132,7 +148,7 @@ export class GSMod extends GSObj implements GSModDef {
         super(src);
         this.attach = src.attach;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSMod {
         return v instanceof GSMod;
     }
     static of(src: { name: string } & Partial<GSModDef>) {
@@ -147,7 +163,7 @@ export interface GSVarDef extends GSObjDef, __IntrinsicDesire, __IntrinsicType, 
 export class GSVar extends GSObj implements GSVarDef {
     desire: boolean;
     type: GSType[];
-    val: any;
+    val: unknown;
     mod: GSMod[];
     constructor(src: GSVarDef) {
         super(src);
@@ -156,7 +172,7 @@ export class GSVar extends GSObj implements GSVarDef {
         this.val = src.val;
         this.mod = src.mod;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSVar {
         return v instanceof GSVar;
     }
     static of(src: { name: string, type: GSType[] } & Partial<GSVarDef>) {
@@ -191,13 +207,21 @@ export class GSArg extends GSVar implements GSArgDef {
         });
     }
 }
+/**
+ * Defines a function.
+ */
 export interface GSFuncDef extends GSObjDef, __IntrinsicDesire, __IntrinsicTypeOnce {
     args: GSArg[];
-    body(...args: this["args"]): any;
+    body(...args: this["args"]): unknown;
 }
+/**
+ * The actual instance for a function.
+ *
+ * Contains properties representing it, which will be transposed into GS properties.
+ */
 export class GSFunc extends GSObj implements GSFuncDef {
     args: GSArg[];
-    body: (...args: this["args"]) => any;
+    body: (...args: this["args"]) => unknown;
     desire: boolean;
     type: GSType[];
     constructor(src: GSFuncDef) {
@@ -207,7 +231,7 @@ export class GSFunc extends GSObj implements GSFuncDef {
         this.desire = src.desire;
         this.type = src.type;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSFunc {
         return v instanceof GSFunc;
     }
     static of(src: { name: string } & Partial<GSFuncDef>) {
@@ -221,14 +245,31 @@ export class GSFunc extends GSObj implements GSFuncDef {
         });
     }
 }
-export interface GSMethodDef extends GSFuncDef, __IntrinsicAttach {}
+/**
+ * Defines a method.
+ */
+export interface GSMethodDef extends GSFuncDef, __IntrinsicAttach {
+    body(target: GSArg, ...args: this["args"]): unknown;
+}
+/**
+ * The actual instance for a method.
+ *
+ * Contains properties representing it, which will be transposed into GS properties.
+ *
+ * When defined as a property to a class, it attaches to the classes type,
+ * as well as any types specified by attach (recommended to specfiy lower-class type).
+ *
+ * Contains an intrinsic 'target' argument in its body,
+ * which represents the GS object, passed as an argument,
+ * of the object this method was called on.
+ */
 export class GSMethod extends GSFunc implements GSMethodDef {
     attach: GSType[];
     constructor(src: GSMethodDef) {
         super(src);
         this.attach = src.attach;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSMethod {
         return v instanceof GSMethod;
     }
     static of(src: { name: string } & Partial<GSMethodDef>) {
@@ -272,7 +313,7 @@ export class GSClass extends GSObj implements GSClassDef {
         this.debuilder = src.debuilder;
         this.fnbuilder = src.fnbuilder;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSClass {
         return v instanceof GSClass;
     }
 }
@@ -294,7 +335,7 @@ export class GSProp extends GSObj implements GSPropDef {
         this.desire = src.desire;
         this.type = src.type;
     }
-    static is(v: unknown) {
+    static is(v: unknown): v is GSProp {
         return v instanceof GSProp;
     }
 }

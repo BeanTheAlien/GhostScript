@@ -1,61 +1,61 @@
 import { GSTypMisErr } from "../../../api/error";
-import { GSType, GSVar, GSMod, GSFunc, GSMethod, GSClass } from "../../dev";
+import { GSType, GSVar, GSMod, GSFunc, GSMethod, GSClass, GSArg } from "../../dev";
 
 // intrinsic, hidden
 // auto-attaches to attach
 // (in this case, vars)
-export const GSVarType = new GSType({
+export const GSVarType = new GSType<GSVar>({
     name: "__gsvar",
     test: GSVar.is
 });
-export const GSFuncType = new GSType({
+export const GSFuncType = new GSType<GSFunc>({
     name: "__gsfunc",
     test: GSFunc.is
 });
-export const GSMethodType = new GSType({
+export const GSMethodType = new GSType<GSMethod>({
     name: "__gsmethod",
     test: GSMethod.is
 });
 
-export const GSAnyType = new GSType({
+export const GSAnyType = new GSType<unknown>({
     name: "any",
-    test: () => true
+    test: (_v): _v is unknown => true
 });
-export const GSEntityType = new GSType({
+export const GSEntityType = new GSType<{}>({
     name: "entity",
-    test: (v) => !GSNullType.test(v)
+    test: (v): v is {} => !GSNullType.test(v)
 });
-export const GSNumType = new GSType({
+export const GSNumType = new GSType<number>({
     name: "num",
-    test: (v) => typeof v == "number"
+    test: (v): v is number => typeof v == "number"
 });
-export const GSIntType = new GSType({
+export const GSIntType = new GSType<number>({
     name: "int",
-    test: (v) => GSNumType.test(v) && Number.isInteger(v)
+    test: (v): v is number => GSNumType.test(v) && Number.isInteger(v)
 });
-export const GSFloatType = new GSType({
+export const GSFloatType = new GSType<number>({
     name: "float",
-    test: (v) => GSNumType.test(v) && !Number.isInteger(v)
+    test: (v): v is number => GSNumType.test(v) && !Number.isInteger(v)
 });
-export const GSNullType = new GSType({
+export const GSNullType = new GSType<null | undefined>({
     name: "NullType",
-    test: (v) => v === null || v === undefined
+    test: (v): v is null | undefined => v === null || v === undefined
 });
-export const GSBoolType = new GSType({
+export const GSBoolType = new GSType<boolean>({
     name: "bool",
-    test: (v) => v === true || v === false
+    test: (v): v is boolean => v === true || v === false
 });
-export const GSStringType = new GSType({
+export const GSStringType = new GSType<string>({
     name: "string",
-    test: (v) => typeof v == "string"
+    test: (v): v is string => typeof v == "string"
 });
-export const GSArrayType = new GSType({
+export const GSArrayType = new GSType<unknown[]>({
     name: "array",
-    test: Array.isArray
+    test: (v): v is unknown[] => Array.isArray(v)
 });
-export const GSObjectType = new GSType({
+export const GSObjectType = new GSType<object>({
     name: "object",
-    test: (v) => typeof v == "object"
+    test: (v): v is object => typeof v == "object" && !GSNullType.test(v)
 });
 
 export const GSConstMod = new GSMod({
@@ -126,7 +126,34 @@ export const GSStringClass: GSClass = new GSClass({
     debuilder: () => {},
     fnbuilder: (...arg) => GSStringClass.builder(...arg),
     super: [],
-    prop: {}
+    prop: {
+        toUpper: new GSMethod({
+            name: "toUpper",
+            args: [],
+            attach: [GSStringType],
+            desire: false,
+            type: [GSStringType],
+            body: (target) => {
+                if(!GSStringType.test(target.val)) {
+                    throw new GSTypMisErr("string", typeof target.val);
+                }
+                return target.val.toUpperCase();
+            }
+        }),
+        toLower: new GSMethod({
+            name: "toLower",
+            args: [],
+            attach: [GSStringType],
+            desire: false,
+            type: [GSStringType],
+            body: (target) => {
+                if (!GSStringType.test(target.val)) {
+                    throw new GSTypMisErr("string", typeof target.val);
+                }
+                return target.val.toLowerCase();
+            }
+        })
+    }
 });
 export const GSBoolClass: GSClass = new GSClass({
     name: "Bool",
