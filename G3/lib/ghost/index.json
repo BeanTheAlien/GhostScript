@@ -1,5 +1,5 @@
 {
-    "$schema": "../manifest.schema.json",
+    "$schema": "https://raw.githubusercontent.com/BeanTheAlien/GhostScript/main/G3/schemas/manifest.schema.json",
     "module": "ghost",
     "ds": "Bundles all GhostScript Team-developed modules.",
     "bundle": "*"

@@ -30,6 +30,6 @@ The manifest should follow the GhostScript Module Manifest Schema:
 }
 ```
 
-To include schema-aware validation, include "$schema": "https://raw.githubusercontent.com/BeanTheAlien/GhostScript/main/G3/manifest.schnea.json" in your index.json file.
+To include schema-aware validation, include "$schema": "https://raw.githubusercontent.com/BeanTheAlien/GhostScript/main/G3/schemas/manifest.schema.json" in your index.json file.
 
 If neither bundle or files are included, or both bundle and files are included, the processor will throw an BadManifestError.
