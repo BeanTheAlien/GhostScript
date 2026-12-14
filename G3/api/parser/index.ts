@@ -6,9 +6,9 @@ export interface ParseIDTypeMap {
     literal: unknown;
     id: string;
     assign: unknown;
-    call: unknown;
-    "prop-get": unknown;
-    "prop-set": unknown;
+    call: { call: Node, args: NodeBody[] };
+    "prop-get": { obj: Node, prop: string };
+    "prop-set": { obj: Node, prop: string, val: unknown };
     declare: unknown;
     "func-declare": unknown;
     "method-declare": unknown;

@@ -17,7 +17,7 @@ export default function parseExpr(tks: Token[], i: number) {
             const args = parseArgs(tks, i);
             node = {
                 type: "call",
-                val: { call: node, args }
+                val: { call: node, args: args.args }
             };
             next = args.next;
         }

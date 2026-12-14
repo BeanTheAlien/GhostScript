@@ -1,5 +1,7 @@
+import { readFileSync } from "fs";
 import { NoFileSpecErr } from "../api/error";
 import ManageFlags from "../api/flags";
+import tokenize from "../api/tokens";
 
 // process args
 const [,, ...arg] = process.argv;
@@ -20,5 +22,7 @@ export const Flags = {
 // for the sake of readability
 async function main() {
     if(!Flags.file) throw new NoFileSpecErr();
+    const script = readFileSync(Flags.file, "utf8");
+    const token = await tokenize(script);
 }
 main();
