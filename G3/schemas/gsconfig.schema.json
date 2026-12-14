@@ -42,6 +42,16 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the System constant is exposed or not. Optional (default false)."
+        },
+        "cache": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether module imports will be cached to speed up execution. Cached modules will be loaded from the cache instead of being imported again. Optional (default true)."
+        },
+        "cachedir": {
+            "type": "string",
+            "default": "cache/",
+            "description": "The directory to write GhostScript Module Cache Files to. Optional (default <cwd>/cache/)."
         }
     },
     "additionalProperties": false

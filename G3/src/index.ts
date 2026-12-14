@@ -1,34 +1,24 @@
 import { NoFileSpecErr } from "../api/error";
+import ManageFlags from "../api/flags";
 
 // process args
 const [,, ...arg] = process.argv;
 
-const ManageFlags = {
-    has(flagName: string, shortHand?: string): boolean {
-        return !!arg.find(x => x == flagName) || (shortHand ? this.has(shortHand) : false);
-    },
-    index(flagName: string) {
-        return arg.findIndex(x => x == flagName);
-    },
-    get(flagName: string, shortHand?: string): string | undefined {
-        // don't return a flag
-        const ok = this.index(flagName) == -1 ? undefined : (arg[this.index(flagName) + 1].startsWith("-") ? undefined : arg[this.index(flagName + 1)]);
-        return ok || (shortHand ? this.get(shortHand) : undefined);
-    }
-} as const;
+// create a flag manager with the args
+const MF = ManageFlags(arg);
 export const Flags = {
-    file: ManageFlags.get("--file", "-f"),
-    safe: ManageFlags.has("--safe", "-S"),
-    debug: ManageFlags.has("--debug", "-d"),
-    verbose: ManageFlags.has("--verbose", "-vb"),
-    vis: ManageFlags.has("--vis", "-vs"),
-    visgen: ManageFlags.get("--visgen", "-vsg"),
-    clean: ManageFlags.has("--clean", "-C"),
-    dirty: ManageFlags.has("--dirty", "-D")
+    file: MF.get("--file", "-f"),
+    safe: MF.has("--safe", "-S"),
+    debug: MF.has("--debug", "-d"),
+    verbose: MF.has("--verbose", "-vb"),
+    vis: MF.has("--vis", "-vs"),
+    visgen: MF.get("--visgen", "-vsg"),
+    clean: MF.has("--clean", "-C"),
+    dirty: MF.has("--dirty", "-D")
 } as const;
 
 // for the sake of readability
-function main() {
+async function main() {
     if(!Flags.file) throw new NoFileSpecErr();
 }
 main();
