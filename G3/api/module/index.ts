@@ -3,6 +3,7 @@ import { GSObj } from "../../lib/dev";
 import { BadManfErr, BadRemErr, NoRecurErr, NotFoundErr, UnsupFmtErr } from "../error";
 import path from "path";
 import { fileURLToPath } from "url";
+import runtime from "../runtime";
 
 export namespace Module {
     export namespace Manifest {
@@ -223,6 +224,11 @@ export namespace Module {
             }
         } else {
             return readDirModule("", modulePath, Lib, visit);
+        }
+    }
+    export function inject(moduleDef: Record<string, GSObj>[]) {
+        for(const d of moduleDef) {
+            runtime.scope.global[d.name] = d;
         }
     }
 }

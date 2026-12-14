@@ -1,14 +1,29 @@
+import { Module } from "../module";
 import { Token } from "../tokens";
+import parseImport from "./parse-import";
 
-interface Node<T extends ParseID, V = any> {
+export interface ParseIDTypeMap {
+    literal: unknown;
+    id: string;
+    assign: unknown;
+    call: unknown;
+    "prop-get": unknown;
+    "prop-set": unknown;
+    declare: unknown;
+    "func-declare": unknown;
+    "method-declare": unknown;
+    "prop-access": unknown;
+}
+export interface Node<T extends ParseID = ParseID, V = ParseIDTypeMap[T & keyof ParseIDTypeMap]> {
     node: { type: T, val: V };
     next: number;
 }
-type ParseID = "literal" | "assign" | "call" | "prop-get" | "prop-set" | "declare" | "func-declare" | "method-delcare" | "prop-access";
+export interface NodeBody<T extends ParseID = ParseID, V = ParseIDTypeMap[T & keyof ParseIDTypeMap]> {
+    type: T;
+    val: V;
+}
+export type ParseID = "literal" | "id" | "assign" | "call" | "prop-get" | "prop-set" | "declare" | "func-declare" | "method-delcare" | "prop-access";
 
 export default async function parser(tks: Token[]) {
-    let i = 0;
-    while(i < tks.length) {
-        //
-    }
+    //
 }

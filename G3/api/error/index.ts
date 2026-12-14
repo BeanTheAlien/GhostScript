@@ -1,3 +1,5 @@
+import { Token } from "../tokens";
+
 class __Err extends Error {
     constructor(name: string, message: string) {
         super(message);
@@ -36,6 +38,11 @@ export class BadRemErr extends __Err {
 }
 
 // --- GS errors ---
+class GSErr extends __Err {
+    constructor(tk: Token, name: string, message: string) {
+        super(name, `${message} (at ln ${tk.ln}, col ${tk.col})`);
+    }
+}
 /**
  * Thrown when the input type does not match the expected type.
  * 
@@ -43,9 +50,9 @@ export class BadRemErr extends __Err {
  * 
  * For not assignable, see {@link GSNotAsgnErr | NotAssignableError}.
  */
-export class GSTypMisErr extends __Err {
-    constructor(expType: string, inType: string) {
-        super("TypeMismatchError", `Expected type '${expType}' does not match received type '${inType}'.`);
+export class GSTypMisErr extends GSErr {
+    constructor(t: Token, expType: string, inType: string) {
+        super(t, "TypeMismatchError", `Expected type '${expType}' does not match received type '${inType}'.`);
     }
 }
 /**
@@ -55,8 +62,23 @@ export class GSTypMisErr extends __Err {
  * 
  * For type differ, see {@link GSTypMisErr | TypeMismatchError}.
  */
-export class GSNotAsgnErr extends __Err {
-    constructor(expTyp: string, inVal: string) {
-        super("NotAssignableError", `Value '${inVal}' cannot be assigned to type '${expTyp}'.`);
+export class GSNotAsgnErr extends GSErr {
+    constructor(t: Token, expTyp: string, inVal: string) {
+        super(t, "NotAssignableError", `Value '${inVal}' cannot be assigned to type '${expTyp}'.`);
+    }
+}
+export class GSUnexpTermErr extends GSErr {
+    constructor(t: Token, type: string) {
+        super(t, "UnexpectedTerminationError", `Unexpected termination of '${type}'.`);
+    }
+}
+export class GSUnexpTkErr extends GSErr {
+    constructor(t: Token) {
+        super(t, "UnexpectedTokenError", `Unexpected token with value '${t.val}'.`);
+    }
+}
+export class GSUntermErr extends GSErr {
+    constructor(t: Token, type: string, close: string) {
+        super(t, "UnterminatedExpressionError", `Expression of type '${type}' never terminated; requires '${close}'.`);
     }
 }
