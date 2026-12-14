@@ -19,6 +19,21 @@ export class BadManfErr extends __Err {
         super("BadManifestError", `Bad manifest received for module '${mod}'.`);
     }
 }
+export class NoRecurErr extends __Err {
+    constructor(mod: string) {
+        super("NoRecursionError", `Cannot recurse module '${mod}' files/bundle because it was remote-loaded.`);
+    }
+}
+export class UnsupFmtErr extends __Err {
+    constructor(fmt: string, exp: string) {
+        super("UnsupportedFormatError", `Format '${fmt}' is not supported; expected ${exp}.`);
+    }
+}
+export class BadRemErr extends __Err {
+    constructor(rmt: string) {
+        super("BadRemoteError", `Remote scripts cannot contain import/export. Found import/export in '${rmt}'.`);
+    }
+}
 
 // --- GS errors ---
 /**
