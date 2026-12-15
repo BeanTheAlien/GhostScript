@@ -228,7 +228,9 @@ export namespace Module {
     }
     export function inject(moduleDef: Record<string, GSObj>[]) {
         for(const d of moduleDef) {
-            runtime.scope.global[d.name] = d;
+            for(const [name, def] of Object.entries(d)) {
+                runtime.scope.global[name] = def;
+            }
         }
     }
 }

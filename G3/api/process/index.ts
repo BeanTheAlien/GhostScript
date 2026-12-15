@@ -1,4 +1,7 @@
+import interp from "../interp";
 import { Module } from "../module";
+import { Node } from "../parser";
+import parseExpr from "../parser/parse-expr";
 import parseImport from "../parser/parse-import";
 import { Token } from "../tokens";
 
@@ -26,8 +29,10 @@ export default async function preprocess(tks: Token[]) {
         if(tk.id == "id" && ["var", "let", "const"].includes(tk.val) && tks[i+1]?.id == "id") {
             const n = tks[i+1].val;
             if(tks[i+1]?.id == "eqls") {
-                const expr = "";
+                const expr = parseExpr(tks, i+2);
+                interp({ node: { type: "assign", val: { name: n, val: expr.node.val } }, next: expr.next });
             }
+            else interp({ node: { type: "declare", val: { name: n, val: null } }, next: i+2 });
         }
         out.push(tk);
     }

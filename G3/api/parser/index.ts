@@ -5,11 +5,11 @@ import parseImport from "./parse-import";
 export interface ParseIDTypeMap {
     literal: unknown;
     id: string;
-    assign: unknown;
+    assign: { name: string, val: unknown };
     call: { call: Node, args: NodeBody[] };
     "prop-get": { obj: Node, prop: string };
     "prop-set": { obj: Node, prop: string, val: unknown };
-    declare: unknown;
+    declare: { name: string, val: null };
     "func-declare": unknown;
     "method-declare": unknown;
     "prop-access": unknown;
