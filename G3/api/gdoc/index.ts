@@ -19,3 +19,18 @@ export type GDocTag = GDocParamTag | GDocReturnsTag;
 /**
  * GDOC DEVELOPMENT FORMAT
  */
+
+/**
+ * Represents a chunk that was parsed
+ * by the GDoc parser.
+ */
+export interface ParsedChunk<T extends GDocTag, V> {
+    tag: T;
+    val: V;
+}
+/**
+ * Parses a documentation string and returns the
+ * chunks that were parsed.
+ * @param docString The documentation string.
+ */
+export function parse(docString: GDocDocType) {}

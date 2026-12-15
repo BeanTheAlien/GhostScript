@@ -24,6 +24,14 @@ export interface NodeBody<T extends ParseID = ParseID, V = ParseIDTypeMap[T & ke
 }
 export type ParseID = "literal" | "id" | "assign" | "call" | "prop-get" | "prop-set" | "declare" | "func-declare" | "method-delcare" | "prop-access";
 
+/**
+ * Parses tokens tokens and returns the
+ * resulting parsed nodes, which
+ * will be sent up to the intepreter.
+ * @param tks The tokens, served from `
+ * preprocess`.
+ */
 export default async function parser(tks: Token[]) {
-    //
+    const out: Node[] = [];
+    return out;
 }
